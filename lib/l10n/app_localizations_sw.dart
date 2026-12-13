@@ -1444,10 +1444,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get errCodeNoAgreedPrice => 'Oda hii bado haina bei iliyokubaliwa.';
 
   @override
-  String get errCodeReservedEventType =>
-      'Ni RideLink pekee inayoweza kuongeza kipengele hiki kwenye rekodi.';
-
-  @override
   String get errCodeInvalidMediaKind => 'Aina hii ya picha haikubaliki.';
 
   @override

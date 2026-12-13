@@ -2660,12 +2660,6 @@ abstract class AppLocalizations {
   /// **'This order has no agreed price yet.'**
   String get errCodeNoAgreedPrice;
 
-  /// Server error code reserved_event_type.
-  ///
-  /// In en, this message translates to:
-  /// **'Only RideLink can add this entry to the record.'**
-  String get errCodeReservedEventType;
-
   /// Server error code invalid_media_kind.
   ///
   /// In en, this message translates to:

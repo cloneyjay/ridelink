@@ -1913,10 +1913,6 @@
   "@errCodeNoAgreedPrice": {
     "description": "Server error code no_agreed_price."
   },
-  "errCodeReservedEventType": "Only RideLink can add this entry to the record.",
-  "@errCodeReservedEventType": {
-    "description": "Server error code reserved_event_type."
-  },
   "errCodeInvalidMediaKind": "This photo type isn't accepted.",
   "@errCodeInvalidMediaKind": {
     "description": "Server error code invalid_media_kind."

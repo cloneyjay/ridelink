@@ -1914,10 +1914,6 @@
   "@errCodeNoAgreedPrice": {
     "x-review": "needs-review"
   },
-  "errCodeReservedEventType": "Ni RideLink pekee inayoweza kuongeza kipengele hiki kwenye rekodi.",
-  "@errCodeReservedEventType": {
-    "x-review": "needs-review"
-  },
   "errCodeInvalidMediaKind": "Aina hii ya picha haikubaliki.",
   "@errCodeInvalidMediaKind": {
     "x-review": "needs-review"

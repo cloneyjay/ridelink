@@ -1437,10 +1437,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errCodeNoAgreedPrice => 'This order has no agreed price yet.';
 
   @override
-  String get errCodeReservedEventType =>
-      'Only RideLink can add this entry to the record.';
-
-  @override
   String get errCodeInvalidMediaKind => 'This photo type isn\'t accepted.';
 
   @override
