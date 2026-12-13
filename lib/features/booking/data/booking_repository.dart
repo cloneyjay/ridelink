@@ -54,9 +54,6 @@ abstract class BookingRepository {
 
   Future<Order> cancelOrder(String orderId);
 
-  /// The sender's orders (GET /orders).
-  Future<List<Order>> myOrders();
-
   /// The sender's one answer after the rider reported the order as not paid.
   /// Throws ApiException 409 when already answered (or not asked).
   Future<void> payerResponse(String orderId, PayerResponse response);
@@ -205,15 +202,6 @@ class ApiBookingRepository implements BookingRepository {
       await _api.patch('orders/$orderId/status', data: {'status': 'cancelled'}),
     ),
   );
-
-  @override
-  Future<List<Order>> myOrders() async {
-    final data = _map(await _api.get('orders'));
-    return [
-      for (final o in (data['orders'] as List? ?? const []))
-        Order.fromJson(_map(o)),
-    ];
-  }
 
   @override
   Future<void> payerResponse(String orderId, PayerResponse response) async {

@@ -256,9 +256,6 @@ class FakeRiderRepository implements RiderRepository {
   }
 
   @override
-  Future<List<Order>> myOrders() async => const [];
-
-  @override
   Future<Order> acceptOffer(String orderId) async {
     acceptCalls.add(orderId);
     if (acceptError != null) throw acceptError!;

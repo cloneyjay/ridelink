@@ -33,9 +33,17 @@ class FakeOrdersRepository implements OrdersRepository {
   Object? detailsError;
   int detailsCalls = 0;
 
+  /// Each side's full history, served [historyPageSize] at a time in list order.
   List<Order> senderOrdersList = const [];
   List<Order> riderOrdersList = const [];
   Object? historyError;
+  int historyPageSize = 50;
+
+  /// Thrown for pages after the first (a failed "load more").
+  Object? moreError;
+
+  /// The `before` cursor of every history request, null for a first page.
+  final historyBefores = <String?>[];
 
   final ratingsByOrder = <String, List<Rating>>{};
   Object? ratingsError;
@@ -70,15 +78,25 @@ class FakeOrdersRepository implements OrdersRepository {
   }
 
   @override
-  Future<List<Order>> senderOrders() async {
-    if (historyError != null) throw historyError!;
-    return senderOrdersList;
-  }
+  Future<OrderPage> senderOrders({String? before}) =>
+      _page(senderOrdersList, before);
 
   @override
-  Future<List<Order>> riderOrders() async {
+  Future<OrderPage> riderOrders({String? before}) =>
+      _page(riderOrdersList, before);
+
+  Future<OrderPage> _page(List<Order> all, String? before) async {
+    historyBefores.add(before);
     if (historyError != null) throw historyError!;
-    return riderOrdersList;
+    if (before != null && moreError != null) throw moreError!;
+    final start = before == null
+        ? 0
+        : all.indexWhere((o) => o.id == before) + 1;
+    final end = (start + historyPageSize).clamp(0, all.length);
+    return OrderPage(
+      orders: all.sublist(start, end),
+      nextBefore: end < all.length ? all[end - 1].id : null,
+    );
   }
 
   @override

@@ -1,5 +1,4 @@
 import '../../../core/api/api_client.dart';
-import '../../booking/data/booking_models.dart';
 import '../../payments/data/payment_models.dart';
 import 'order_models.dart';
 
@@ -7,11 +6,11 @@ import 'order_models.dart';
 abstract class OrdersRepository {
   Future<OrderDetails> details(String orderId);
 
-  /// GET /orders (orders I sent).
-  Future<List<Order>> senderOrders();
+  /// GET /orders (orders I sent): one page, older than [before] when given.
+  Future<OrderPage> senderOrders({String? before});
 
-  /// GET /riders/me/orders (orders I rode).
-  Future<List<Order>> riderOrders();
+  /// GET /riders/me/orders (orders I rode): one page, older than [before] when given.
+  Future<OrderPage> riderOrders({String? before});
 
   Future<List<Rating>> ratings(String orderId);
 
@@ -37,21 +36,26 @@ class ApiOrdersRepository implements OrdersRepository {
   static Map<String, dynamic> _map(Object? data) =>
       (data as Map).cast<String, dynamic>();
 
-  List<Order> _orders(Object? data) => [
-    for (final o in (_map(data)['orders'] as List? ?? const []))
-      Order.fromJson(_map(o)),
-  ];
+  Future<OrderPage> _page(String path, String? before) async =>
+      OrderPage.fromJson(
+        _map(
+          await _api.get(
+            path,
+            query: before == null ? null : {'before': before},
+          ),
+        ),
+      );
 
   @override
   Future<OrderDetails> details(String orderId) async =>
       OrderDetails.fromJson(_map(await _api.get('orders/$orderId')));
 
   @override
-  Future<List<Order>> senderOrders() async => _orders(await _api.get('orders'));
+  Future<OrderPage> senderOrders({String? before}) => _page('orders', before);
 
   @override
-  Future<List<Order>> riderOrders() async =>
-      _orders(await _api.get('riders/me/orders'));
+  Future<OrderPage> riderOrders({String? before}) =>
+      _page('riders/me/orders', before);
 
   @override
   Future<List<Rating>> ratings(String orderId) async => [

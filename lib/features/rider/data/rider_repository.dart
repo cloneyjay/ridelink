@@ -37,8 +37,6 @@ abstract class RiderRepository {
 
   Future<RiderActive> active();
 
-  Future<List<Order>> myOrders();
-
   Future<Order> acceptOffer(String orderId);
 
   Future<void> declineOffer(String orderId);
@@ -158,15 +156,6 @@ class ApiRiderRepository implements RiderRepository {
   @override
   Future<RiderActive> active() async =>
       RiderActive.fromJson(_map(await _api.get('riders/me/active')));
-
-  @override
-  Future<List<Order>> myOrders() async {
-    final data = _map(await _api.get('riders/me/orders'));
-    return [
-      for (final o in (data['orders'] as List? ?? const []))
-        Order.fromJson(_map(o)),
-    ];
-  }
 
   Future<Order> _order(Future<dynamic> call) async =>
       Order.fromJson(_map(await call));

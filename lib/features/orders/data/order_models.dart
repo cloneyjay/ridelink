@@ -212,3 +212,20 @@ class Profile {
   /// The current Terms/Privacy versions haven't been accepted yet.
   final bool legalUpdateRequired;
 }
+
+/// One page of order history (GET /orders, GET /riders/me/orders), newest first. [nextBefore]
+/// is sent as `?before=` for the next, older page; null on the last page.
+class OrderPage {
+  const OrderPage({required this.orders, this.nextBefore});
+
+  factory OrderPage.fromJson(Map<String, dynamic> json) => OrderPage(
+    orders: [
+      for (final o in (json['orders'] as List? ?? const []))
+        Order.fromJson((o as Map).cast<String, dynamic>()),
+    ],
+    nextBefore: json['next_before'] as String?,
+  );
+
+  final List<Order> orders;
+  final String? nextBefore;
+}

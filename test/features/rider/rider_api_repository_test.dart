@@ -197,12 +197,7 @@ void main() {
 
   test('sender payer response posts payment/payer-response', () async {
     final repo = ApiBookingRepository(
-      client({
-        'orders/o1/payment/payer-response': (_) => emptyResponse(204),
-        'orders': (_) => jsonResponse(200, {
-          'orders': [_order('accepted')],
-        }),
-      }),
+      client({'orders/o1/payment/payer-response': (_) => emptyResponse(204)}),
     );
     await repo.payerResponse(
       'o1',
@@ -219,7 +214,6 @@ void main() {
     });
     await repo.payerResponse('o1', const PayerResponse.notPaid());
     expect(adapter.requests.last.data, {'paid': false});
-    expect((await repo.myOrders()).single.isActiveJob, isTrue);
   });
 }
 

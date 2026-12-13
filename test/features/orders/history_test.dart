@@ -172,6 +172,57 @@ void main() {
       expect(byKey('history.empty'), findsOneWidget);
     });
 
+    testWidgets('long history loads the next page at the end of the list', (
+      tester,
+    ) async {
+      final orders = FakeOrdersRepository()
+        ..historyPageSize = 3
+        ..senderOrdersList = [
+          for (var i = 7; i >= 1; i--) order('o$i', 'completed', day: i),
+        ];
+      await pumpBookingApp(tester, orders: orders, goTo: AppRoutes.history);
+      expect(byKey('history.order.o7'), findsOneWidget, reason: 'newest first');
+
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        byKey('history.order.o1'),
+        300,
+        scrollable: list,
+      );
+      await tester.pumpAndSettle();
+
+      // Pages of 3: the first, then older than o5, then older than o2 (the last page).
+      expect(orders.historyBefores, [null, 'o5', 'o2']);
+      expect(byKey('history.order.o1'), findsOneWidget);
+      expect(byKey('history.loadMore'), findsNothing, reason: 'last page');
+    });
+
+    testWidgets('a failed next page keeps the list and retries', (
+      tester,
+    ) async {
+      final orders = FakeOrdersRepository()
+        ..historyPageSize = 2
+        ..moreError = apiError(500, 'internal_error')
+        ..senderOrdersList = [
+          order('o3', 'completed', day: 3),
+          order('o2', 'completed', day: 2),
+          order('o1', 'completed', day: 1),
+        ];
+      await pumpBookingApp(tester, orders: orders, goTo: AppRoutes.history);
+      await tester.pumpAndSettle();
+
+      expect(byKey('history.order.o3'), findsOneWidget);
+      expect(byKey('history.loadMore.retry'), findsOneWidget);
+      expect(byKey('history.order.o1'), findsNothing);
+
+      orders.moreError = null;
+      await tapKeyAndSettle(tester, 'history.loadMore.retry');
+
+      expect(byKey('history.order.o1'), findsOneWidget);
+      expect(byKey('history.loadMore.retry'), findsNothing);
+      expect(orders.historyBefores, [null, 'o2', 'o2']);
+    });
+
     testWidgets('detail: route, price, rider, terms, evidence and my rating', (
       tester,
     ) async {

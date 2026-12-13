@@ -206,8 +206,6 @@ class FakeBookingRepository implements BookingRepository {
   int cancelCalls = 0;
   Object? cancelError;
 
-  List<Order> myOrdersList = const [];
-
   /// GET /orders/active.
   List<SenderOrder> activeList = const [];
   Object? activeError;
@@ -334,9 +332,6 @@ class FakeBookingRepository implements BookingRepository {
     if (cancelError != null) throw cancelError!;
     return orderFixture(id: orderId, status: 'cancelled');
   }
-
-  @override
-  Future<List<Order>> myOrders() async => myOrdersList;
 
   @override
   Future<void> payerResponse(String orderId, PayerResponse response) async {
